@@ -15,6 +15,9 @@ static void draw_title(bool show_prompt) {
 int main(void) {
     consoleDemoInit();
 
+    /* Reserve VRAM bank B for main-screen sprite graphics (OBJ). */
+    vramSetBankB(VRAM_B_MAIN_SPRITE);
+
     /* Initialize main-screen OBJ sprites (64x64, 4bpp). */
     oamInit(&oamMain, SpriteMapping_1D_32, false);
     dmaCopy(sonicPalette, SPRITE_PALETTE, sizeof(sonicPalette));
