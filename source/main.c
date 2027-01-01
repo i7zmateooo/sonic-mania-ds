@@ -1,5 +1,6 @@
 #include <nds.h>
 #include <stdio.h>
+#include "sonic_sprite.h"
 
 static void draw_title(bool show_prompt) {
     consoleClear();
@@ -14,9 +15,23 @@ static void draw_title(bool show_prompt) {
 int main(void) {
     consoleDemoInit();
 
+    /* Initialize main-screen OBJ sprites (64x64, 4bpp). */
+    oamInit(&oamMain, SpriteMapping_1D_32, false);
+    dmaCopy(sonicPalette, SPRITE_PALETTE, sizeof(sonicPalette));
+    u16 *sonicGfx = oamAllocateGfx(&oamMain, SpriteSize_64x64, SpriteColorFormat_16Color);
+    if (sonicGfx) {
+        dmaCopy(sonicFrames[0], sonicGfx, sizeof(sonicFrames[0]));
+        oamSet(&oamMain, 0, 96, 72, 0, 0, SpriteSize_64x64,
+               SpriteColorFormat_16Color, sonicGfx, -1, false,
+               false, false, false, false);
+        oamUpdate(&oamMain);
+    }
+
     bool title_screen = true;
     bool prompt_visible = true;
     int blink_counter = 0;
+    int anim_counter = 0;
+    int frame = 0;
     draw_title(true);
 
     while (1) {
@@ -31,6 +46,15 @@ int main(void) {
         }
 
         if (title_screen) {
+            if (sonicGfx) {
+                anim_counter++;
+                if (anim_counter >= 12) {
+                    anim_counter = 0;
+                    frame = (frame + 1) & 3;
+                    dmaCopy(sonicFrames[frame], sonicGfx, sizeof(sonicFrames[frame]));
+                    oamUpdate(&oamMain);
+                }
+            }
             blink_counter++;
             if (blink_counter >= 30) {
                 blink_counter = 0;
